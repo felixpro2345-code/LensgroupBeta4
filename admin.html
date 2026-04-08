@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Administrador | Lens Group</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2cb5a9;
+            --dark-color: #1a1a1a;
+            --bg-color: #f0f4f8;
+            --white: #ffffff;
+            --border-color: #e5e7eb;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Montserrat', sans-serif; }
+        body { background-color: var(--bg-color); color: var(--dark-color); padding: 20px; }
+        
+        .admin-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--white);
+            padding: 15px 30px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--dark-color);
+        }
+        .logo span { color: var(--primary-color); }
+        .logout-btn {
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .logout-btn:hover { background: #c0392b; }
+        
+        .admin-card {
+            background: var(--white);
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            margin-bottom: 40px;
+        }
+        h2 { margin-bottom: 20px; font-size: 1.5rem; }
+        .form-group { margin-bottom: 20px; display: flex; flex-direction: column; }
+        .form-group label { font-size: 0.85rem; font-weight: 600; margin-bottom: 8px; color: #555; }
+        .form-group input, .form-group select, .form-group textarea { 
+            padding: 12px 15px; 
+            border: 1px solid var(--border-color); 
+            border-radius: 8px; 
+            font-size: 0.95rem; 
+            outline: none; 
+            transition: 0.3s;
+            background: var(--white);
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { 
+            border-color: var(--primary-color); 
+            box-shadow: 0 0 0 3px rgba(44, 181, 169, 0.1); 
+        }
+        
+        .file-drop-area {
+            border: 2px dashed var(--border-color);
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s;
+            background: #fafafa;
+            margin-bottom: 20px;
+        }
+        .file-drop-area:hover { border-color: var(--primary-color); background: #f0f9f8; }
+        .file-drop-area p { font-size: 0.9rem; color: #888; }
+        
+        .btn-submit {
+            background: var(--dark-color);
+            color: var(--white);
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .btn-submit:hover { background: #000; }
+        .btn-submit:disabled { background: #ccc; cursor: not-allowed; }
+        
+        .products-section {
+            background: var(--white);
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        }
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .product-card {
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 15px;
+            background: var(--white);
+            transition: 0.3s;
+        }
+        .product-card:hover { box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        .product-card img {
+            width: 100%;
+            height: 150px;
+            object-fit: contain;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+        .product-card h4 { font-size: 1rem; margin-bottom: 5px; }
+        .product-card p { color: var(--primary-color); font-weight: 600; margin-bottom: 10px; }
+        .product-actions {
+            display: flex;
+            gap: 10px;
+        }
+        .edit-btn, .delete-btn {
+            flex: 1;
+            padding: 8px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+        .edit-btn {
+            background: var(--warning);
+            color: white;
+        }
+        .delete-btn {
+            background: var(--danger);
+            color: white;
+        }
+        .edit-btn:hover { background: #e67e22; }
+        .delete-btn:hover { background: #c0392b; }
+        
+        #status-msg { text-align: center; margin-top: 15px; font-weight: 600; font-size: 0.9rem; }
+        .cargando { color: #f59e0b; }
+        .exito { color: #10b981; }
+        .error { color: #ef4444; }
+        
+        .edit-mode-indicator {
+            background: var(--warning);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            display: inline-block;
+            margin-bottom: 15px;
+        }
+        .admin-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.header-buttons {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.btn-volver-catalogo {
+    background: var(--primary-color, #2cb5a9);
+    color: white;
+    text-decoration: none;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: 0.3s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.btn-volver-catalogo:hover {
+    background: var(--primary-hover, #229389);
+    transform: translateX(-3px);
+}
+
+.logout-btn {
+    background: var(--danger, #e74c3c);
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+}
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <div class="admin-header">
+    <div class="logo">LENS<span>GROUP</span> Admin</div>
+    <div class="header-buttons">
+        <a href="index.html" class="btn-volver-catalogo">← Volver al Catálogo</a>
+        <button id="logout-btn" class="logout-btn">Cerrar Sesión</button>
+    </div>
+</div>
+
+        <div class="admin-card">
+            <div id="edit-indicator" style="display: none;">
+                <span class="edit-mode-indicator">✏️ Modo edición</span>
+            </div>
+            <h2 id="form-title">Registrar Producto</h2>
+            <form id="form-admin">
+                <div class="form-group">
+                    <label>¿Qué vas a registrar?</label>
+                    <select id="tipo-registro">
+                        <option value="lente">👓 Montura / Lente de Sol</option>
+                        <option value="accesorio">🧴 Accesorio (Líquido, Estuche)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Código del producto</label>
+                    <input type="text" id="codigo" placeholder="Ej: L001" required>
+                </div>
+                <div class="form-group">
+                    <label>Nombre del Modelo / Producto</label>
+                    <input type="text" id="nombre" placeholder="Ej: Aviator Classic" required>
+                </div>
+                
+                <div class="form-group" id="grupo-marca">
+                    <label>Marca</label>
+                    <input type="text" id="marca" placeholder="Ej: Ray-Ban" required>
+                </div>
+                
+                <div class="form-group" id="grupo-categoria">
+                    <label>Categoría</label>
+                    <select id="categoria">
+                        <option value="sol">Lentes de Sol</option>
+                        <option value="oftalmicos">Oftálmicos</option>
+                    </select>
+                </div>
+
+                <div class="form-group" id="grupo-forma">
+                    <label>Forma del Lente</label>
+                    <select id="forma">
+                        <option value="cuadrado">Cuadrado</option>
+                        <option value="redondo">Redondo</option>
+                        <option value="aviador">Aviador</option>
+                        <option value="cat-eye">Cat-Eye</option>
+                    </select>
+                </div>
+
+                <div class="form-group" id="grupo-genero">
+                    <label>Género</label>
+                    <select id="genero">
+                        <option value="unisex">Unisex</option>
+                        <option value="hombre">Hombre</option>
+                        <option value="mujer">Mujer</option>
+                        <option value="niños">Niños</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Descripción del Producto</label>
+                    <textarea id="descripcion" rows="3" placeholder="Ej: Montura ligera..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Precio (S/)</label>
+                    <input type="number" id="precio" step="0.01" placeholder="Ej: 15.00" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Imagen del Producto</label>
+                    <div class="file-drop-area" id="drop-area">
+                        <p>📸 Seleccionar foto original (se eliminará fondo automáticamente)</p>
+                        <input type="file" id="imagen" accept="image/*" style="display: none;">
+                    </div>
+                    <p id="nombre-archivo" style="text-align: center; font-size: 0.8rem; margin-top: 5px; color: var(--primary-color);"></p>
+                </div>
+
+                <input type="hidden" id="edit-mode" value="false">
+                <input type="hidden" id="edit-codigo" value="">
+                <button type="submit" class="btn-submit" id="btn-subir">Subir Producto</button>
+                <button type="button" id="cancel-edit" class="btn-submit" style="background: #95a5a6; margin-top: 10px; display: none;">Cancelar Edición</button>
+                <p id="status-msg"></p>
+            </form>
+        </div>
+
+        <div class="products-section">
+            <h2>Productos existentes</h2>
+            <div id="products-grid" class="products-grid">
+                <p>Cargando productos...</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        // Configuración de Supabase
+        const SUPABASE_URL = 'https://hxxnkqtyhxukobpycqci.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_8bOiKWpTHXaYYKWKfT4M-A_-q0xLmP3';
+        const supabaseAdmin = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        const REMOVE_BG_API_KEY = 'XxhcJ5S3bkMhA6tFDd9DTrKG';
+
+        // Elementos del DOM
+        const form = document.getElementById('form-admin');
+        const tipoRegistro = document.getElementById('tipo-registro');
+        const grupoMarca = document.getElementById('grupo-marca');
+        const grupoCategoria = document.getElementById('grupo-categoria');
+        const grupoForma = document.getElementById('grupo-forma');
+        const grupoGenero = document.getElementById('grupo-genero');
+        const marcaInput = document.getElementById('marca');
+        const dropArea = document.getElementById('drop-area');
+        const inputImagen = document.getElementById('imagen');
+        const nombreArchivo = document.getElementById('nombre-archivo');
+        const btnSubmit = document.getElementById('btn-subir');
+        const statusMsg = document.getElementById('status-msg');
+        const editModeInput = document.getElementById('edit-mode');
+        const editCodigoInput = document.getElementById('edit-codigo');
+        const cancelEditBtn = document.getElementById('cancel-edit');
+        const editIndicator = document.getElementById('edit-indicator');
+        const formTitle = document.getElementById('form-title');
+
+        let editingProduct = null;
+
+        // ========== 1. Verificar autenticación y rol de administrador ==========
+        async function checkAdmin() {
+            const { data: { session } } = await supabaseAdmin.auth.getSession();
+            if (!session) {
+                window.location.href = 'login.html?redirect=admin.html';
+                return;
+            }
+            
+            const { data: profile, error } = await supabaseAdmin
+                .from('profiles')
+                .select('role')
+                .eq('id', session.user.id)
+                .single();
+            
+            if (error || !profile || profile.role !== 'admin') {
+                alert('No tienes permisos de administrador.');
+                window.location.href = 'index.html';
+            } else {
+                loadProducts();
+            }
+        }
+
+        // ========== 2. Cargar lista de productos ==========
+        async function loadProducts() {
+            const grid = document.getElementById('products-grid');
+            grid.innerHTML = '<p>Cargando productos...</p>';
+            
+            try {
+                const { data: products, error } = await supabaseAdmin
+                    .from('lentes')
+                    .select('*')
+                    .order('created_at', { ascending: false });
+                
+                if (error) throw error;
+                
+                if (!products || products.length === 0) {
+                    grid.innerHTML = '<p>No hay productos registrados.</p>';
+                    return;
+                }
+                
+                grid.innerHTML = '';
+                products.forEach(product => {
+                    const card = document.createElement('div');
+                    card.className = 'product-card';
+                    card.innerHTML = `
+                        <img src="${product.imagen_url}" alt="${product.nombre}">
+                        <h4>${product.nombre}</h4>
+                        <p>S/ ${parseFloat(product.precio).toFixed(2)}</p>
+                        <p style="font-size:0.8rem; color:#666;">Código: ${product.codigo}</p>
+                        <div class="product-actions">
+                            <button class="edit-btn" data-codigo="${product.codigo}">Editar</button>
+                            <button class="delete-btn" data-codigo="${product.codigo}">Eliminar</button>
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+                
+                document.querySelectorAll('.edit-btn').forEach(btn => {
+                    btn.addEventListener('click', () => editProduct(btn.getAttribute('data-codigo')));
+                });
+                document.querySelectorAll('.delete-btn').forEach(btn => {
+                    btn.addEventListener('click', () => deleteProduct(btn.getAttribute('data-codigo')));
+                });
+            } catch (err) {
+                console.error('Error al cargar productos:', err);
+                grid.innerHTML = '<p class="error">Error al cargar productos. Verifica tu conexión o las políticas RLS.</p>';
+            }
+        }
+
+        // ========== 3. Eliminar producto ==========
+        async function deleteProduct(codigo) {
+            if (!confirm('¿Estás seguro de eliminar este producto? Esta acción no se puede deshacer.')) return;
+            
+            try {
+                const { data: product } = await supabaseAdmin
+                    .from('lentes')
+                    .select('imagen_url')
+                    .eq('codigo', codigo)
+                    .single();
+                
+                if (product && product.imagen_url) {
+                    const fileName = product.imagen_url.split('/').pop();
+                    if (fileName) {
+                        await supabaseAdmin.storage.from('monturas').remove([fileName]);
+                    }
+                }
+                
+                const { error } = await supabaseAdmin.from('lentes').delete().eq('codigo', codigo);
+                if (error) throw error;
+                
+                alert('Producto eliminado correctamente.');
+                loadProducts();
+                if (editModeInput.value === 'true' && editCodigoInput.value === codigo) resetForm();
+            } catch (err) {
+                console.error('Error al eliminar:', err);
+                alert('Error al eliminar: ' + err.message);
+            }
+        }
+
+        // ========== 4. Editar producto ==========
+        async function editProduct(codigo) {
+            const { data: product, error } = await supabaseAdmin
+                .from('lentes')
+                .select('*')
+                .eq('codigo', codigo)
+                .single();
+            
+            if (error) {
+                alert('Error al cargar el producto: ' + error.message);
+                return;
+            }
+            
+            editingProduct = product;
+            const esAccesorio = product.categoria === 'accesorio';
+            tipoRegistro.value = esAccesorio ? 'accesorio' : 'lente';
+            toggleCamposPorTipo(esAccesorio);
+            
+            document.getElementById('codigo').value = product.codigo;
+            document.getElementById('nombre').value = product.nombre;
+            document.getElementById('marca').value = product.marca === 'Accesorio' ? '' : product.marca;
+            document.getElementById('categoria').value = product.categoria;
+            document.getElementById('forma').value = product.forma || 'cuadrado';
+            document.getElementById('genero').value = product.genero || 'unisex';
+            document.getElementById('descripcion').value = product.descripcion || '';
+            document.getElementById('precio').value = product.precio;
+            
+            nombreArchivo.textContent = `Imagen actual: ${product.imagen_url.split('/').pop()}`;
+            
+            editModeInput.value = 'true';
+            editCodigoInput.value = codigo;
+            btnSubmit.textContent = 'Actualizar Producto';
+            cancelEditBtn.style.display = 'block';
+            editIndicator.style.display = 'block';
+            formTitle.textContent = 'Editar Producto';
+        }
+
+        // ========== 5. Resetear formulario ==========
+        function resetForm() {
+            form.reset();
+            editModeInput.value = 'false';
+            editCodigoInput.value = '';
+            btnSubmit.textContent = 'Subir Producto';
+            cancelEditBtn.style.display = 'none';
+            editIndicator.style.display = 'none';
+            formTitle.textContent = 'Registrar Producto';
+            nombreArchivo.textContent = '';
+            editingProduct = null;
+            const esAccesorio = tipoRegistro.value === 'accesorio';
+            toggleCamposPorTipo(esAccesorio);
+        }
+
+        // ========== 6. Mostrar/ocultar campos según tipo ==========
+        function toggleCamposPorTipo(esAccesorio) {
+            const grupos = [grupoMarca, grupoCategoria, grupoForma, grupoGenero];
+            grupos.forEach(g => g.style.display = esAccesorio ? 'none' : 'flex');
+            marcaInput.required = !esAccesorio;
+        }
+
+        // ========== 7. Manejo de imagen ==========
+        dropArea.addEventListener('click', () => inputImagen.click());
+        inputImagen.addEventListener('change', function() {
+            if (this.files && this.files[0]) {
+                nombreArchivo.textContent = "Archivo seleccionado: " + this.files[0].name;
+            } else {
+                nombreArchivo.textContent = "";
+            }
+        });
+
+        // ========== 8. Envío del formulario ==========
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const file = inputImagen.files[0];
+            const isEdit = editModeInput.value === 'true';
+            const codigo = document.getElementById('codigo').value;
+            const nombre = document.getElementById('nombre').value;
+            const precio = parseFloat(document.getElementById('precio').value);
+            const descripcion = document.getElementById('descripcion').value;
+            const esAccesorio = tipoRegistro.value === 'accesorio';
+            
+            let imagen_url = null;
+            
+            if (isEdit && !file) {
+                imagen_url = editingProduct.imagen_url;
+            } else if (file) {
+                btnSubmit.disabled = true;
+                statusMsg.textContent = '⏳ Procesando imagen...';
+                statusMsg.className = 'cargando';
+                
+                try {
+                    const formData = new FormData();
+                    formData.append('image_file', file);
+                    formData.append('size', 'auto');
+                    
+                    const responseBg = await fetch('https://api.remove.bg/v1.0/removebg', {
+                        method: 'POST',
+                        headers: { 'X-Api-Key': REMOVE_BG_API_KEY },
+                        body: formData
+                    });
+                    
+                    if (!responseBg.ok) throw new Error("Error en Remove.bg");
+                    const blobSinFondo = await responseBg.blob();
+                    
+                    const nombreArchivoNube = `prod_${Date.now()}.png`;
+                    const { error: storageError } = await supabaseAdmin.storage
+                        .from('monturas')
+                        .upload(nombreArchivoNube, blobSinFondo, { contentType: 'image/png' });
+                    
+                    if (storageError) throw storageError;
+                    
+                    const { data: publicUrlData } = supabaseAdmin.storage.from('monturas').getPublicUrl(nombreArchivoNube);
+                    imagen_url = publicUrlData.publicUrl;
+                    
+                    if (isEdit && editingProduct && editingProduct.imagen_url) {
+                        const oldFileName = editingProduct.imagen_url.split('/').pop();
+                        if (oldFileName) {
+                            await supabaseAdmin.storage.from('monturas').remove([oldFileName]);
+                        }
+                    }
+                } catch (error) {
+                    console.error(error);
+                    statusMsg.textContent = '❌ Error al procesar imagen: ' + error.message;
+                    statusMsg.className = 'error';
+                    btnSubmit.disabled = false;
+                    return;
+                }
+            } else {
+                statusMsg.textContent = '❌ Debes seleccionar una imagen.';
+                statusMsg.className = 'error';
+                return;
+            }
+            
+            const productoData = {
+                codigo: codigo,
+                nombre: nombre,
+                precio: precio,
+                imagen_url: imagen_url,
+                marca: esAccesorio ? 'Accesorio' : document.getElementById('marca').value,
+                categoria: esAccesorio ? 'accesorio' : document.getElementById('categoria').value,
+                forma: esAccesorio ? 'N/A' : document.getElementById('forma').value,
+                genero: esAccesorio ? 'N/A' : document.getElementById('genero').value,
+                descripcion: descripcion || 'Sin descripción.',
+                vto: !esAccesorio
+            };
+            
+            statusMsg.textContent = isEdit ? '⏳ Actualizando producto...' : '⏳ Guardando producto...';
+            statusMsg.className = 'cargando';
+            btnSubmit.disabled = true;
+            
+            try {
+                if (isEdit) {
+                    const { error: dbError } = await supabaseAdmin
+                        .from('lentes')
+                        .update(productoData)
+                        .eq('codigo', codigo);
+                    if (dbError) throw dbError;
+                    statusMsg.textContent = '✅ Producto actualizado con éxito.';
+                } else {
+                    const { error: dbError } = await supabaseAdmin
+                        .from('lentes')
+                        .insert([productoData]);
+                    if (dbError) throw dbError;
+                    statusMsg.textContent = '✅ Producto registrado con éxito.';
+                }
+                statusMsg.className = 'exito';
+                resetForm();
+                loadProducts();
+            } catch (error) {
+                console.error(error);
+                statusMsg.textContent = '❌ Error: ' + error.message;
+                statusMsg.className = 'error';
+            } finally {
+                btnSubmit.disabled = false;
+            }
+        });
+
+        cancelEditBtn.addEventListener('click', resetForm);
+        tipoRegistro.addEventListener('change', (e) => {
+            toggleCamposPorTipo(e.target.value === 'accesorio');
+        });
+
+        document.getElementById('logout-btn').addEventListener('click', async () => {
+            await supabaseAdmin.auth.signOut();
+            window.location.href = 'login.html';
+        });
+
+        checkAdmin();
+    </script>
+</body>
+</html>
